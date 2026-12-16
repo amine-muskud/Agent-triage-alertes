@@ -161,8 +161,8 @@ Il faut rester honnête sur ces chiffres. 7 cas, c'est très peu. Avec 5 bonnes 
 Il faut Docker, et soit une clé API Groq (il y a une offre gratuite sur console.groq.com), soit un modèle local avec Ollama.
 
 ```bash
-git clone https://github.com/amine-muskud/agent-triage-alertes.git
-cd agent-triage-alertes
+git clone https://github.com/amine-muskud/Agent-triage-alertes.git
+cd Agent-triage-alertes
 cp .env.example .env
 ```
 
