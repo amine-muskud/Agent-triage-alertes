@@ -57,6 +57,7 @@ contexte du cas (assaini) + catalogue d'outils
 
 - **Arrêt par convergence** : le modèle conclut quand il n'a plus de question ouverte significative. La confiance auto-déclarée n'est qu'un signal secondaire, car elle est mal calibrée sur les LLM.
 - **Coupe-circuits** : 20 itérations, 60 000 jetons par enquête, 2 048 jetons par étape. Au-delà, verdict forcé `needs_investigation` et revue humaine.
+- **Historique borné** : au-delà de 24 000 caractères, les blocs `<think>` des tours passés sont retirés, puis les résultats d'outils les plus anciens sont raccourcis (les deux derniers restent intacts). La requête envoyée au modèle reste ainsi compatible avec les modèles à faible plafond de jetons par minute.
 - **Anti-entêtement** : un appel d'outil identique répété est refusé avec une consigne de changer d'angle ; un outil inconnu renvoie la liste des outils valides.
 - **Parseur robuste** : retire les blocs `<think>` des modèles à raisonnement, tolère les blocs de code Markdown, relance le modèle avec une consigne explicite si la réponse n'est pas un JSON valide.
 

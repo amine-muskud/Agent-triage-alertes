@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -41,6 +42,50 @@ MAX_ITERATIONS = 20
 MAX_TOKENS_BUDGET = 60_000
 
 MAX_STEP_TOKENS = 2048
+
+HISTORY_CHAR_BUDGET = 24_000
+KEEP_RECENT_TURNS = 2
+COMPACT_OBSERVATION_CHARS = 600
+COMPACT_MARKER = (
+    " [...] (ancien résultat raccourci pour rester dans la limite du modèle, "
+    "ton raisonnement de l'époque en garde l'essentiel)"
+)
+_THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+
+
+def compact_history(messages: list[dict], budget: int = HISTORY_CHAR_BUDGET) -> int:
+    total = sum(len(m.get("content") or "") for m in messages)
+    if total <= budget:
+        return 0
+    compacted = 0
+    for i in range(2, len(messages)):
+        content = messages[i].get("content") or ""
+        if messages[i]["role"] != "assistant" or "<think>" not in content.lower():
+            continue
+        new = _THINK_RE.sub("", content).strip()
+        if new:
+            total -= len(content) - len(new)
+            messages[i] = {**messages[i], "content": new}
+            compacted += 1
+    observations = [
+        i
+        for i in range(2, len(messages))
+        if messages[i]["role"] == "user"
+        and (messages[i].get("content") or "").startswith("Résultat de ")
+    ]
+    for i in observations[:-KEEP_RECENT_TURNS]:
+        if total <= budget:
+            break
+        content = messages[i]["content"]
+        if len(content) <= COMPACT_OBSERVATION_CHARS or content.endswith(
+            COMPACT_MARKER
+        ):
+            continue
+        new = content[:COMPACT_OBSERVATION_CHARS] + COMPACT_MARKER
+        total -= len(content) - len(new)
+        messages[i] = {**messages[i], "content": new}
+        compacted += 1
+    return compacted
 
 
 class SOCAgent:
@@ -88,6 +133,7 @@ class SOCAgent:
         failed_calls: set[str] = set()
 
         for i in range(1, MAX_ITERATIONS + 1):
+            compact_history(messages)
             resp = self._llm.complete(
                 messages, temperature=0.2, max_tokens=MAX_STEP_TOKENS
             )

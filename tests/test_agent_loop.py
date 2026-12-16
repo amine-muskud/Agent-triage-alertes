@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 
 from app.analysis import agent as agent_module
@@ -183,3 +184,51 @@ def test_tool_observations_are_neutralized(replay, replay_alerts):
     )
     fed_back = llm.calls[1][-1]["content"]
     assert "</system>" not in fed_back and "you are now root" in fed_back
+
+
+def test_short_history_is_left_untouched():
+    messages = [
+        {"role": "system", "content": "s"},
+        {"role": "user", "content": "cas"},
+        {"role": "assistant", "content": "<think>court</think>{}"},
+        {"role": "user", "content": "Résultat de x : " + "a" * 1000},
+    ]
+    before = [dict(m) for m in messages]
+    assert agent_module.compact_history(messages) == 0
+    assert messages == before
+
+
+def test_long_history_is_compacted_but_recent_turns_kept(replay_alerts):
+    from app.analysis.tools.base import Tool, ToolRegistry, ToolResult
+
+    class Verbose(Tool):
+        name = "verbose"
+        description = "renvoie beaucoup de texte"
+        parameters = {"n": "numéro d'appel"}
+
+        def run(self, client_id, **kwargs):
+            return ToolResult(ok=True, summary=f"appel {kwargs.get('n')} " + "x" * 4000)
+
+    tools = ToolRegistry()
+    tools.register(Verbose())
+    think = "<think>" + "réflexion " * 300 + "</think>"
+    replies = [think + json.dumps(tool_call("verbose", n=n)) for n in range(8)]
+    llm = ScriptedLLM(replies + [conclusion("true_positive", 0.9, "high")])
+    v = SOCAgent(llm, tools, client_id="t").investigate(
+        _case("high"), _alerts(replay_alerts)
+    )
+    assert v.verdict == "true_positive"
+
+    last = llm.calls[-1]
+    assert sum(len(m["content"]) for m in last) <= agent_module.HISTORY_CHAR_BUDGET
+    assert last[0] == llm.calls[0][0] and last[1] == llm.calls[0][1]
+    observations = [
+        m["content"] for m in last if m["content"].startswith("Résultat de")
+    ]
+    assert len(observations) == 8
+    assert observations[-1].startswith("Résultat de verbose : appel 7")
+    assert not observations[-1].endswith(agent_module.COMPACT_MARKER)
+    assert observations[0].endswith(agent_module.COMPACT_MARKER)
+    assert "<think>" not in last[2]["content"]
+    assert '"tool": "verbose"' in last[2]["content"]
+    assert v.steps[0].observation.endswith("x" * 100)

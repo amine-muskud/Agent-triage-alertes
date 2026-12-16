@@ -70,7 +70,7 @@ Ce projet couvre la chaîne complète d'un produit d'IA appliquée à la cybers�
 | Compétence | Mise en œuvre |
 |---|---|
 | Conteneurs | Dockerfiles (frontend multi-étapes en sortie *standalone*), Docker Compose avec profil optionnel Elastic/Kibana |
-| Tests | 79 tests pytest : doubles de test (LLM scripté, SIEM bouchon, transport HTTP simulé), test d'intégration sur PostgreSQL réel |
+| Tests | 82 tests pytest : doubles de test (LLM scripté, SIEM bouchon, transport HTTP simulé), test d'intégration sur PostgreSQL réel |
 | CI | GitHub Actions : lint, format, tests contre un conteneur pgvector, typage, lint et build du frontend |
 | Qualité | Ruff (lint + format), ESLint, TypeScript `--noEmit` |
 
@@ -87,7 +87,7 @@ Ce projet couvre la chaîne complète d'un produit d'IA appliquée à la cybers�
 - Construit un harnais d'évaluation distinguant menaces ratées et fausses alarmes (précision/rappel MITRE, intervalle de Wilson) ; démontré qu'améliorer un outil d'investigation, sans changer de modèle, transforme un faux négatif grave en détection à 95 % de confiance.
 - Architecturé un backend multi-fournisseurs (Groq, Ollama/vLLM) en ports & adapters sur PostgreSQL + pgvector : isolation par client, file `SKIP LOCKED`, temps réel `LISTEN/NOTIFY` → SSE, journal d'audit append-only.
 - Réduit de 50,2 s à 0,9 s l'abandon des requêtes hors quota grâce à une classification des erreurs d'API et un repli automatique de modèle.
-- Livré une console analyste Next.js/React/TypeScript, une démo Docker rejouant de la télémétrie d'attaque réelle et une CI GitHub Actions (79 tests).
+- Livré une console analyste Next.js/React/TypeScript, une démo Docker rejouant de la télémétrie d'attaque réelle et une CI GitHub Actions (82 tests).
 
 **Bullets (English)**
 - Designed and built an AI agent (ReAct, Python/FastAPI) that investigates SIEM alerts through parameterized tools and returns a reasoned verdict with MITRE ATT&CK mapping, keeping a human analyst in the loop.
@@ -95,7 +95,7 @@ Ce projet couvre la chaîne complète d'un produit d'IA appliquée à la cybers�
 - Built a risk-aware evaluation harness separating missed threats from false alarms (MITRE precision/recall, Wilson intervals); showed that fixing an investigation tool, not upgrading the model, turned a critical false negative into a 95 %-confidence detection.
 - Architected a provider-agnostic backend (Groq, Ollama/vLLM) with ports & adapters on PostgreSQL + pgvector: per-tenant isolation, `SKIP LOCKED` work queue, `LISTEN/NOTIFY` → SSE streaming, append-only audit log.
 - Cut quota-error failure time from 50.2 s to 0.9 s through API error classification and automatic model fallback.
-- Shipped a Next.js/React/TypeScript analyst console, a Docker demo replaying real attack telemetry, and GitHub Actions CI (79 tests).
+- Shipped a Next.js/React/TypeScript analyst console, a Docker demo replaying real attack telemetry, and GitHub Actions CI (82 tests).
 
 **Mots-clés**
 Agents LLM · ReAct · RAG · pgvector · prompt injection · OWASP LLM Top 10 · SOC · SIEM · Elastic · Sysmon · MITRE ATT&CK · détection · Python · FastAPI · PostgreSQL · SSE · Next.js · React · TypeScript · Docker · GitHub Actions · pytest

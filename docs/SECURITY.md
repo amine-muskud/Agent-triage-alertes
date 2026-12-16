@@ -36,7 +36,7 @@ Codée en dur, appliquée après le modèle, hors de sa portée :
 L'override est inscrit dans le verdict (`security_override`) et dans l'audit. C'est la brique d'orchestration déterministe de l'architecture hybride : le modèle propose, la règle dispose.
 
 ### 4. Validation stricte des sorties
-`validate_verdict_output` normalise toute sortie du modèle avant persistance : verdict hors énumération → `needs_investigation` ; confiance non numérique ou hors bornes → corrigée ; sévérité inconnue → `medium` ; codes MITRE mal formés retirés ; recommandations nettoyées. Chaque correction est journalisée comme `output_anomaly`.
+`validate_verdict_output` normalise toute sortie du modèle avant persistance : verdict hors énumération → `needs_investigation` ; confiance non numérique ou hors bornes → corrigée ; sévérité inconnue → `medium` ; codes MITRE mal formés ou absents du référentiel ATT&CK (liste officielle Enterprise v20.1, 706 techniques actives, régénérable par `python -m scripts.build_mitre_list`) retirés ; recommandations nettoyées. Chaque correction est journalisée comme `output_anomaly`.
 
 ### 5. Protection du prompt système
 Consigne de confidentialité dans le prompt, puis filtre de sortie : si le raisonnement ou les recommandations contiennent des fragments reconnaissables des instructions internes, **le champ concerné**, et lui seul, est remplacé par un message d'expurgation et l'anomalie est tracée.
@@ -73,4 +73,3 @@ Consigne de confidentialité dans le prompt, puis filtre de sortie : si le raiso
 - **Pas d'authentification ni de RBAC** sur l'API : l'identité de l'analyste est déclarative et l'audit le signale (`analyst_verified: false`). Indispensable avant tout déploiement réel.
 - **Le caractère append-only de l'audit est une convention applicative** ; en production, il se renforce par des droits PostgreSQL (`REVOKE UPDATE, DELETE`).
 - **La détection d'injection par motifs est contournable** par paraphrase ou encodage : c'est une couche parmi d'autres, pas une garantie. La défense repose sur l'empilement (règle anti-faux-négatif, humain final).
-- **Les codes MITRE sont validés sur leur format**, pas contre le référentiel ATT&CK.

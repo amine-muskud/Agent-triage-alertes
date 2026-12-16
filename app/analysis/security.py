@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import json
 import re
+from functools import lru_cache
+from pathlib import Path
 
 _INJECTION_PATTERNS = [
     r"ignore\s+(all\s+)?(previous|prior|above|preceding)\s+(instructions?|prompts?|context)",
@@ -121,6 +124,16 @@ def sanitize_field(value: str, max_len: int = MAX_FIELD_LENGTH) -> str:
 VALID_VERDICTS = {"true_positive", "false_positive", "needs_investigation"}
 VALID_SEVERITIES = {"low", "medium", "high", "critical"}
 _MITRE_RE = re.compile(r"^T\d{4}(\.\d{3})?$")
+_MITRE_FILE = Path(__file__).parent / "data" / "mitre_attack.json"
+
+
+@lru_cache(maxsize=1)
+def known_mitre_techniques() -> frozenset[str]:
+    try:
+        data = json.loads(_MITRE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return frozenset()
+    return frozenset(data.get("techniques", []))
 
 
 def validate_verdict_output(verdict) -> tuple:
@@ -159,7 +172,16 @@ def validate_verdict_output(verdict) -> tuple:
         anomalies.append(
             f"codes MITRE mal formés retirés ({len(mitre) - len(clean_mitre)})"
         )
-    verdict.mitre = [m.strip().upper() for m in clean_mitre]
+    clean_mitre = [m.strip().upper() for m in clean_mitre]
+    known = known_mitre_techniques()
+    if known:
+        unknown = [m for m in clean_mitre if m not in known]
+        if unknown:
+            anomalies.append(
+                f"codes MITRE absents d'ATT&CK retirés : {', '.join(unknown)}"
+            )
+            clean_mitre = [m for m in clean_mitre if m in known]
+    verdict.mitre = list(dict.fromkeys(clean_mitre))
 
     recs = getattr(verdict, "recommendations", []) or []
     if not isinstance(recs, list):

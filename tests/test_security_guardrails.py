@@ -6,6 +6,7 @@ from app.analysis.agent import Verdict
 from app.analysis.security import (
     check_prompt_leak,
     enforce_no_false_negative,
+    known_mitre_techniques,
     sanitize_field,
     scan_alert_for_injection,
     scan_for_injection,
@@ -135,6 +136,22 @@ def test_output_validation_normalizes_malformed_verdict():
     assert v.mitre == ["T1003.001", "T1059"]
     assert v.recommendations == ["isoler l'hôte"]
     assert len(anomalies) >= 5
+
+
+def test_mitre_codes_are_checked_against_attack_list():
+    known = known_mitre_techniques()
+    assert len(known) > 500
+    assert {"T1003.001", "T1569.002", "T1218.003", "T1033"} <= known
+    v = Verdict(
+        verdict="true_positive",
+        confidence=0.9,
+        severity="high",
+        rationale="Accès mémoire à lsass.exe par powershell.exe",
+        mitre=["T1003.001", "T9999", "T1003.999", "t1003.001"],
+    )
+    v, anomalies = validate_verdict_output(v)
+    assert v.mitre == ["T1003.001"]
+    assert any("T9999" in a and "T1003.999" in a for a in anomalies)
 
 
 def test_system_prompt_leak_is_redacted_per_field():
