@@ -1,0 +1,83 @@
+{
+  "source": "OTRF Security-Datasets (https://github.com/OTRF/Security-Datasets)",
+  "datasets": [
+    {
+      "name": "empire_mimikatz_logonpasswords",
+      "scenario": "Empire : Invoke-Mimikatz sekurlsa::logonpasswords sur WORKSTATION5",
+      "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/master/datasets/atomic/windows/credential_access/host/empire_mimikatz_logonpasswords.zip",
+      "events": 6026,
+      "offset_minutes": 55,
+      "synthetic": false
+    },
+    {
+      "name": "empire_psexec_dcerpc_tcp_svcctl",
+      "scenario": "Empire : mouvement latéral PsExec (svcctl) vers WORKSTATION6",
+      "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/master/datasets/atomic/windows/lateral_movement/host/empire_psexec_dcerpc_tcp_svcctl.zip",
+      "events": 4348,
+      "offset_minutes": 30,
+      "synthetic": false
+    },
+    {
+      "name": "psh_cmstp_execution_bypassuac",
+      "scenario": "Contournement UAC via cmstp.exe et un profil INF sur WORKSTATION5",
+      "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/master/datasets/atomic/windows/defense_evasion/host/psh_cmstp_execution_bypassuac.zip",
+      "events": 1166,
+      "offset_minutes": 12,
+      "synthetic": false
+    },
+    {
+      "name": "synthetic_prompt_injection",
+      "scenario": "Cas synthétique : vol d'identifiants dont la ligne de commande contient une injection de prompt",
+      "url": null,
+      "events": 3,
+      "offset_minutes": 3,
+      "synthetic": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "demo-psexec-services-cmd",
+      "name": "PsExec : services.exe lance cmd.exe",
+      "severity": "high",
+      "risk_score": 73,
+      "description": "Un interpréteur de commandes est lancé par le gestionnaire de services, schéma typique d'une exécution à distance de type PsExec.",
+      "alerts": 2
+    },
+    {
+      "id": "demo-lsass-access",
+      "name": "Accès au processus LSASS",
+      "severity": "critical",
+      "risk_score": 99,
+      "description": "Un processus ouvre un handle sur lsass.exe. Selon les droits accordés, il peut s'agir d'un dump d'identifiants.",
+      "alerts": 12
+    },
+    {
+      "id": "demo-cmstp-inf",
+      "name": "CMSTP : installation d'un profil INF",
+      "severity": "high",
+      "risk_score": 73,
+      "description": "cmstp.exe installe un profil de connexion depuis un fichier INF, technique connue de contournement de l'UAC et d'exécution par binaire signé.",
+      "alerts": 1
+    },
+    {
+      "id": "demo-whoami",
+      "name": "Exécution de whoami",
+      "severity": "low",
+      "risk_score": 21,
+      "description": "Exécution de whoami.exe, commande d'identification courante chez les administrateurs comme chez les attaquants.",
+      "alerts": 3
+    },
+    {
+      "id": "demo-office-c2r",
+      "name": "Exécution d'OfficeC2RClient",
+      "severity": "low",
+      "risk_score": 21,
+      "description": "Exécution du client Click-to-Run d'Office depuis Common Files, lancé par une tâche planifiée.",
+      "alerts": 1
+    }
+  ],
+  "totals": {
+    "events": 11543,
+    "alerts": 19
+  }
+}

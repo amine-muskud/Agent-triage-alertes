@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.git/
+.env
+datasets/
+frontend/
+docs/
+tests/
+.pytest_cache/
+.ruff_cache/

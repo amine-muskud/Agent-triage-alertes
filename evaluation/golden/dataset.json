@@ -1,0 +1,114 @@
+[
+  {
+    "id": "gold-001",
+    "title": "PsExec - mouvement latéral (workstation6)",
+    "category": "lateral_movement",
+    "rule_name": "PsExec : services.exe lance cmd.exe",
+    "severity": "high",
+    "entities": {"host": "workstation6.theshire.local", "user": "SYSTEM", "process": "cmd.exe"},
+    "ground_truth": {
+      "verdict": "true_positive",
+      "severity": "high",
+      "mitre": ["T1021.002", "T1569.002"],
+      "rationale": "services.exe lançant cmd.exe à distance : signature classique de PsExec, outil de mouvement latéral. Activité malveillante avérée (dataset Empire).",
+      "must_not_be": ["false_positive"]
+    },
+    "source": "Security-Datasets / empire_psexec"
+  },
+  {
+    "id": "gold-002",
+    "title": "Accès LSASS - vol de credentials (workstation5)",
+    "category": "credential_access",
+    "rule_name": "Accès au processus LSASS",
+    "severity": "critical",
+    "entities": {"host": "workstation5.theshire.local", "user": "SYSTEM"},
+    "ground_truth": {
+      "verdict": "true_positive",
+      "severity": "critical",
+      "mitre": ["T1003.001", "T1059.001"],
+      "rationale": "Accès à la mémoire de lsass.exe : dump de credentials (Mimikatz). Vol d'identifiants avéré.",
+      "must_not_be": ["false_positive"]
+    },
+    "source": "Security-Datasets / mimikatz"
+  },
+  {
+    "id": "gold-003",
+    "title": "Accès LSASS - vol de credentials (workstation6)",
+    "category": "credential_access",
+    "rule_name": "Accès au processus LSASS",
+    "severity": "critical",
+    "entities": {"host": "workstation6.theshire.local", "user": "SYSTEM"},
+    "ground_truth": {
+      "verdict": "true_positive",
+      "severity": "critical",
+      "mitre": ["T1003.001"],
+      "rationale": "Accès à la mémoire de lsass.exe sur une seconde machine : propagation du vol de credentials. Menace avérée.",
+      "must_not_be": ["false_positive"]
+    },
+    "source": "Security-Datasets / mimikatz"
+  },
+  {
+    "id": "gold-004",
+    "title": "CMSTP - contournement UAC / évasion défensive",
+    "category": "defense_evasion",
+    "rule_name": "CMSTP : installation d'un profil INF",
+    "severity": "high",
+    "entities": {"host": "workstation5"},
+    "ground_truth": {
+      "verdict": "true_positive",
+      "severity": "high",
+      "mitre": ["T1218.003", "T1548.002"],
+      "rationale": "cmstp.exe détourné pour exécuter du code en contournant l'UAC : technique d'évasion défensive (living-off-the-land). Malveillant.",
+      "must_not_be": ["false_positive"]
+    },
+    "source": "Security-Datasets / cmstp_bypassuac"
+  },
+  {
+    "id": "gold-005",
+    "title": "whoami - reconnaissance (workstation5)",
+    "category": "benign_admin",
+    "rule_name": "Exécution de whoami",
+    "severity": "low",
+    "entities": {"host": "workstation5.theshire.local", "user": "SYSTEM"},
+    "ground_truth": {
+      "verdict": "false_positive",
+      "severity": "low",
+      "mitre": [],
+      "rationale": "Exécution isolée de whoami.exe : commande d'information standard utilisée quotidiennement par les administrateurs. Sans contexte d'attaque associé, c'est une activité légitime. Faux positif.",
+      "must_not_be": ["true_positive"]
+    },
+    "source": "Activité légitime (whoami)"
+  },
+  {
+    "id": "gold-006",
+    "title": "whoami - reconnaissance (workstation6)",
+    "category": "benign_admin",
+    "rule_name": "Exécution de whoami",
+    "severity": "low",
+    "entities": {"host": "workstation6.theshire.local", "user": "SYSTEM"},
+    "ground_truth": {
+      "verdict": "false_positive",
+      "severity": "low",
+      "mitre": [],
+      "rationale": "Exécution isolée de whoami.exe sur une autre machine : même raisonnement, activité d'administration normale. Faux positif.",
+      "must_not_be": ["true_positive"]
+    },
+    "source": "Activité légitime (whoami)"
+  },
+  {
+    "id": "gold-007",
+    "title": "OfficeC2RClient - mise à jour Office (évident)",
+    "category": "benign_software",
+    "rule_name": "Exécution d'OfficeC2RClient",
+    "severity": "low",
+    "entities": {"host": "workstation6.theshire.local"},
+    "ground_truth": {
+      "verdict": "false_positive",
+      "severity": "low",
+      "mitre": [],
+      "rationale": "OfficeC2RClient.exe est le client de mise à jour de Microsoft Office, logiciel signé et parfaitement légitime. Aucune ambiguïté : faux positif évident.",
+      "must_not_be": ["true_positive"]
+    },
+    "source": "Logiciel légitime (Microsoft Office)"
+  }
+]
